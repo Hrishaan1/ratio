@@ -50,7 +50,9 @@ Everything is ideal: no friction, no load sag, full throttle, flat ground, strai
 - `index.html` — page structure
 - `styles.css` — blueprint / vellum styling, responsive layout
 - `calc.js` — pure math and motor presets (runs in the browser and in Node)
-- `app.js` — UI, SVG schematics, animation, saved setups
+- `app.js` — state, inputs, saved setups and app wiring
+- `views.js` — results readout, step-by-step math and title block
+- `scenes.js` — SVG schematics (drivetrain, lift, arm) and the animation loop
 - `tests/calc.test.mjs` — hand-checked examples (`npm test`)
 
 ## Run locally
