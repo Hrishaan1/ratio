@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="blueprint">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ratio — FTC Drivetrain &amp; Mechanism Calculator</title>
+  <meta name="description" content="Ratio is a blueprint-style drivetrain, lift and arm calculator for FTC team 28874. Motor and wheel presets, gear train math, field crossing times, and the work shown step by step.">
+  <meta name="theme-color" content="#0a3568">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b3a75'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23eaf2ff' stroke-width='6' stroke-dasharray='6 4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffd166'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#inputs">Skip to inputs</a>
+
+  <div class="sheet">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="24" class="bm-gear"/>
+          <circle cx="32" cy="32" r="15" class="bm-ring"/>
+          <circle cx="32" cy="32" r="5" class="bm-hub"/>
+          <path d="M32 8v9M32 47v9M8 32h9M47 32h9M15 15l6.4 6.4M42.6 42.6L49 49M49 15l-6.4 6.4M21.4 42.6L15 49" class="bm-spoke"/>
+        </svg>
+        <div class="brand-text">
+          <h1>RATIO</h1>
+          <p class="brand-sub">Drivetrain &amp; mechanism calculator</p>
+        </div>
+      </div>
+      <div class="mast-right">
+        <span class="stamp">FTC 28874 · APEX, NC</span>
+        <button id="themeBtn" class="btn ghost" type="button" aria-label="Switch paper style">PAPER: BLUEPRINT</button>
+      </div>
+    </header>
+
+    <nav class="modes" role="tablist" aria-label="Calculator mode">
+      <button class="mode-tab" role="tab" id="tab-drive" data-mode="drive" aria-selected="true" aria-controls="inputs" type="button">
+        <span class="tab-no">01</span> DRIVETRAIN
+      </button>
+      <button class="mode-tab" role="tab" id="tab-lift" data-mode="lift" aria-selected="false" aria-controls="inputs" type="button" tabindex="-1">
+        <span class="tab-no">02</span> LINEAR LIFT
+      </button>
+      <button class="mode-tab" role="tab" id="tab-arm" data-mode="arm" aria-selected="false" aria-controls="inputs" type="button" tabindex="-1">
+        <span class="tab-no">03</span> ARM
+      </button>
+    </nav>
+
+    <main class="layout">
+      <!-- ============================== INPUTS ============================== -->
+      <section class="panel inputs" id="inputs" aria-label="Inputs">
+        <div class="panel-head">
+          <h2 class="panel-title">SPEC SHEET</h2>
+          <span class="panel-meta">FILL IN · RESULTS UPDATE LIVE</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="motorSelect">Motor · output at 12 V</label>
+          <select id="motorSelect" class="select"></select>
+          <p class="spec-line" id="motorSpec"></p>
+          <div class="custom-motor" id="customMotor" hidden>
+            <label class="mini">FREE SPEED <span class="u">RPM</span>
+              <input id="customRpm" type="number" inputmode="decimal" min="1" step="any" autocomplete="off">
+            </label>
+            <label class="mini">STALL TORQUE <span class="u">oz-in</span>
+              <input id="customStall" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <!-- Drive only -->
+        <div class="field" data-modes="drive">
+          <div class="field-head">
+            <span class="field-label" id="stagesLabel">Gear train</span>
+            <span class="hint">teeth on driven ÷ teeth on driving</span>
+          </div>
+          <div id="stages" class="stages" role="group" aria-labelledby="stagesLabel"></div>
+          <button id="addStage" class="btn small" type="button">+ ADD STAGE</button>
+        </div>
+
+        <div class="field" data-modes="drive">
+          <span class="field-label" id="wheelLabel">Wheel diameter</span>
+          <div class="chips" id="wheelChips" role="group" aria-labelledby="wheelLabel"></div>
+          <div class="dim-input" id="wheelCustom" hidden>
+            <label class="sr-only" for="wheelCustomValue">Custom wheel diameter</label>
+            <input id="wheelCustomValue" type="number" inputmode="decimal" min="0.1" step="any" autocomplete="off">
+            <label class="sr-only" for="wheelCustomUnit">Wheel diameter unit</label>
+            <select id="wheelCustomUnit" class="unit-select">
+              <option value="in">in</option>
+              <option value="mm">mm</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lift / arm -->
+        <div class="field" data-modes="lift arm">
+          <div class="field-head">
+            <span class="field-label" id="loadLabel">Spool radius</span>
+            <span class="hint" id="loadHint">axle center to rope</span>
+          </div>
+          <div class="dim-input">
+            <label class="sr-only" for="loadValue" id="loadAria">Spool radius</label>
+            <input id="loadValue" type="number" inputmode="decimal" min="0.01" step="any" autocomplete="off">
+            <label class="sr-only" for="loadUnit">Radius unit</label>
+            <select id="loadUnit" class="unit-select">
+              <option value="in">in</option>
+              <option value="mm">mm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" data-modes="lift arm">
+          <div class="field-head">
+            <span class="field-label">Extra gearing</span>
+            <span class="hint">driven ÷ driving · use 1 / 1 for none</span>
+          </div>
+          <div class="stage-grid">
+            <label class="mini">DRIVEN TEETH
+              <input id="liftDriven" type="number" inputmode="numeric" min="1" step="1" autocomplete="off">
+            </label>
+            <label class="mini">DRIVING TEETH
+              <input id="liftDriving" type="number" inputmode="numeric" min="1" step="1" autocomplete="off">
+            </label>
+            <div class="stage-ratio">
+              <span class="mini-label">RATIO</span>
+              <output id="liftRatio" class="ratio-out">1.00 : 1</output>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" data-modes="lift arm">
+          <div class="field-head">
+            <span class="field-label" id="heightLabel">Lift height</span>
+            <span class="hint" id="heightHint">from start to finish</span>
+          </div>
+          <div class="dim-input">
+            <label class="sr-only" for="heightValue" id="heightAria">Lift height</label>
+            <input id="heightValue" type="number" inputmode="decimal" min="0.01" step="any" autocomplete="off">
+            <label class="sr-only" for="heightUnit">Height unit</label>
+            <select id="heightUnit" class="unit-select">
+              <option value="in">in</option>
+              <option value="mm">mm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field name-field">
+          <label class="field-label" for="setupName">Setup name <span class="hint">· prints in the title block</span></label>
+          <div class="name-row">
+            <input id="setupName" type="text" maxlength="34" autocomplete="off" spellcheck="false" placeholder="NAME THIS SETUP">
+            <button id="saveBtn" class="btn accent" type="button">SAVE SETUP</button>
+          </div>
+          <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
+        </div>
+
+        <p class="fine-note">
+          Math is ideal: 12 V, free speed, no friction. Real robots are a little slower and weaker, so use
+          the “80% speed” times as a realistic guess.
+        </p>
+      </section>
+
+      <!-- ============================== OUTPUTS ============================== -->
+      <div class="outputs">
+        <section class="panel drawing" aria-label="Drawing, results and title block">
+          <div class="figure-head">
+            <span>FIG. 1 — <span id="figTitle">DRIVETRAIN, SIDE VIEW</span></span>
+            <span id="figNote" class="fig-note">ANIMATED AT COMPUTED SPEED</span>
+          </div>
+          <div id="schematic" class="schematic" role="img" aria-label="Schematic side view that animates at the computed speed"></div>
+          <div id="results" class="results" aria-live="polite"></div>
+          <div id="titleblock" class="titleblock"></div>
+        </section>
+
+        <section class="panel math-panel" aria-label="Show the work">
+          <div class="panel-head">
+            <h2 class="panel-title">SHOW THE WORK</h2>
+            <span class="panel-meta">UNITS INCLUDED</span>
+          </div>
+          <div id="math" class="math"></div>
+        </section>
+
+        <section class="panel saved-panel" aria-label="Recent setups">
+          <div class="panel-head">
+            <h2 class="panel-title">RECENT SETUPS</h2>
+            <span class="panel-meta" id="savedCount">SAVED ON THIS DEVICE</span>
+          </div>
+          <div id="saved" class="saved"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>RATIO · SHEET 01 · MADE FOR FTC TEAM 28874</span>
+      <span>MOTOR DATA: GOBILDA &amp; REV ROBOTICS SPEC TABLES · FIELD 12 FT × 12 FT</span>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
